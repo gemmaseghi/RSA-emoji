@@ -2,11 +2,10 @@
 
 <template>
   <Experiment title="rsa emoji experiment">
-    <InstructionScreen :title="'Welcome!'">
-      <p>Thank you for participating in our experiment!</p>
+    <InstructionScreen :title="'Welcome'">
+      <p>Thank you for deciding to participate in our experiment!</p>
       <p>
-        In this experiment, you will be asked to judge emotions expressed by
-        emojis.
+        In this experiment, you will be asked to rate the emotional states expressed by emojis. 
       </p>
       <p>Click “Next” to read the instructions.</p>
     </InstructionScreen>
@@ -14,21 +13,20 @@
     <InstructionScreen :title="'Instruction'">
       <p>On each trial, you will see a common emoji.</p>
       <p>
-        Your task is to judge the emotion you associate with the emoji face
-        shown in terms of two dimensions:
+        Your task is to rate the emotional state you associate with that emoji in terms of two dimensions:
       </p>
       <ul>
         <li>
-          <strong>Valence</strong>: how negative/unpleasant or positive/pleasant
-          the emotion was, and
+          <strong>Valence</strong>: how negative or positive
+          the emotion is, and
         </li>
         <li>
-          <strong>Arousal</strong>: how calm/passive or arousing/exciting the
-          emotion was.
+          <strong>Arousal</strong>: how calm or activated the
+          emotion is (regardless of whether the emotion is positive or negative).
         </li>
       </ul>
       <p>
-        Please rely on your intuition and do not worry about whether you use the
+        Please rely on your intuition and do not worry about whether you use those specific
         emojis in your daily life, or how they might be used in different
         subcultures. There are no right or wrong answers.
       </p>
@@ -49,26 +47,24 @@
         </p>
         <img :src="`img/${trial.emoji}.png`" style="width: 100px" />
         <p>
-          To what extent do you think the emoji denotes something negative or
-          something positive?
+          To what extent do you think this emoji expresses a negative or positive emotional state?
         </p>
 
         <RatingInput
           :count="9"
-          left="Very negative/unpleasant"
-          right="Very positive/pleasant"
+          left="Very negative"
+          right="Very positive"
           :response.sync="trial.valence"
         />
 
         <p>
-          To what extent do you think the emoji denotes something passive or
-          something arousing?
+          To what extent do you think this emoji expresses a calm or activated emotional state?
         </p>
 
         <RatingInput
           :count="9"
-          left="Very passive/calm"
-          right="Very arousing/exciting"
+          left="Very calm"
+          right="Very activated"
           :response.sync="trial.arousal"
         />
 
@@ -192,17 +188,36 @@ import { COUNTRIES_LIST } from '@/data/countryList';
 
 const EMOJIS = [
   'angry',
-  'grinning',
-  'kissing',
-  'laughing',
-  'neutral_face',
-  'pensive',
-  'relaxed',
+  'basketball',
+  'blush',
+  'coffee',
+  'confounded',
+  'confused',
+  'croissant',
   'slightly_frowning_face',
   'slightly_smiling_face',
+  'cry',
+  'disappointed',
+  'white_frowning_face',
+  'face_holding_back_tears',
+  'fire',
+  'grin',
+  'heart_eyes',
+  'hugging_face',
+  'persevere',
+  'pizza',
+  'relaxed',
+  'relieved',
+  'roller_coaster',
+  'skull',
   'smile',
-  'weary',
-  'white_frowning_face'
+  'smiley',
+  'smiling_face_with_3_hearts',
+  'sob',
+  'star_struck',
+  'sweat',
+  'tired_face',
+  'weary'
 ];
 
 const STATES = [1, 2, 3, 4, 5];
