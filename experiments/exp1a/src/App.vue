@@ -2,21 +2,18 @@
 
 <template>
   <Experiment title="rsa emoji experiment">
-    <InstructionScreen :title="'Welcome, nice to see you!'">
-      <p>Thank you for participating in our experiment!</p>
+    <InstructionScreen :title="'Welcome'">
+      <p>Thank you for deciding to participate in our experiment!</p>
       <p>
-        In this experiment, you will be asked to judge how well short verbal
-        descriptions apply to star ratings of everyday experiences (like going
-        to a restaurant).
+        In this experiment, you will be asked to judge how well certain adjectives apply to evaluations of everyday experiences expressed in star ratings.
       </p>
+
       <p>Click “Next” to read the instructions.</p>
     </InstructionScreen>
 
     <InstructionScreen :title="'Instruction'">
       <p>
-        On each trial, you will see a short description of a situation in which
-        a person rated an experience (for example, a movie or a restaurant
-        meal).
+        On each trial, you will see a person's rating of a certain experience. 
       </p>
       <p>
         The rating is presented as <strong>“X out of 5 stars”</strong>, where 1
@@ -24,10 +21,9 @@
         highest possible rating.
       </p>
 
-      <p>You will then see a sentence describing the experience.</p>
+      <p>You will then see a sentence describing the experience through the use of an adjective.</p>
       <p>
-        Your task is to judge how applicable this sentence is given
-        the star rating.
+        Your task is to judge how appropriate the adjective used in the sentence is given the star rating.
       </p>
       <p>Click “Next” to begin.</p>
     </InstructionScreen>
@@ -40,7 +36,7 @@
     <Screen v-for="(trial, i) in trials" :key="i">
       <Slide>
         <p id="given">
-          {{ trial.person }} {{ trial.context.action }} and experienced it as
+          {{ trial.person }} {{ trial.context.action }} and rated it as
           <strong> {{ trial.state }} out of 5 stars.</strong>
         </p>
         <p id="ratingReminder">
@@ -48,7 +44,7 @@
           highest possible rating.
         </p>
 
-        <p id="given">How applicable is the description?</p>
+        <p id="given">How appropriate is the adjective?</p>
 
         <p v-if="trial.trialType === 'trial'" id="trial-sentence">
           <strong
@@ -68,8 +64,8 @@
 
         <RatingInput
           :count="9"
-          left="not applicable at all"
-          right="very applicable"
+          left="not appropriate at all"
+          right="very appropriate"
           :response.sync="trial.applicability"
         />
 
@@ -120,13 +116,11 @@ import _ from 'lodash';
 import { COUNTRIES_LIST } from '@/data/countryList';
 
 const CONTEXTS = [
-  { action: 'attended a concert', item: 'concert' },
+  { action: 'went to an amusement park', item: 'amusement park' },
   { action: 'tried a pizza', item: 'pizza' },
-  { action: 'watched a movie', item: 'movie' },
-  { action: 'tried a cookie', item: 'cookie' },
-  { action: 'reviewed a restaurant meal', item: 'restaurant meal' },
+  { action: 'watched a basketball match', item: 'basketball match' },
+  { action: 'tried a croissant', item: 'croissant' },
   { action: 'tried a coffee', item: 'coffee' },
-  { action: 'attended a party', item: 'party' }
 ];
 
 const STATES = [1, 2, 3, 4, 5];
