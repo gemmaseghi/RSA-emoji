@@ -2,41 +2,37 @@
 
 <template>
   <Experiment title="rsa emoji experiment">
-    <InstructionScreen :title="'Welcome, nice to see you!'">
-      <p>Thank you for participating in our experiment!</p>
+    <InstructionScreen :title="'Welcome'">
+      <p>Thank you for deciding to participate in our experiment!</p>
       <p>
-        In this experiment, you will be asked to judge the emotions of a person who
-        rated an everyday experience (like going to a restaurant).
+        In this experiment, you will be asked to judge the emotional state of people who
+        rated everyday experiences.
       </p>
       <p>Click “Next” to read the instructions.</p>
     </InstructionScreen>
 
     <InstructionScreen :title="'Instruction'">
       <p>
-        On each trial, you will see how a person genuinely felt about about a
-        recent experience (for example, a movie or a restaurant meal).
+        On each trial, you will see a person's true rating of a certain experience. 
       </p>
       <p>
-        The person’s true quality judgement is given as an
-        <strong>“X out of 5 stars”</strong> rating, where 1 star is the lowest
-        possible rating and 5 stars is the highest possible rating.
+        The rating is presented as <strong>“X out of 5 stars”</strong>, where 1
+        star represents the lowest possible rating and 5 stars represents the
+        highest possible rating.
       </p>
       <p>
         Your task is to judge how the person felt about the experience based on
-        that true quality judgement.
+        their rating.
       </p>
       <p>
-        On each trial, you will rate the person’s emotion in terms of two
-        dimensions:
+        On each trial, you will evaluate the person’s emotional state in terms of two dimensions:
       </p>
       <ul>
         <li>
-          <strong>Valence</strong>: how negative/unpleasant or positive/pleasant
-          the emotion was, and
+          <strong>Valence</strong>: how negative or positive the emotion was, and
         </li>
         <li>
-          <strong>Arousal</strong>: how calm/passive or intense/exciting the
-          emotion was.
+          <strong>Arousal</strong>: how calm or activated the emotion was (regardless of whether the emotion was positive or negative). 
         </li>
       </ul>
 
@@ -52,7 +48,7 @@
       <Slide>
         <p id="trial-context">
           <span v-if="trial.trialType === 'trial'">
-            {{ trial.person }} {{ trial.context.action }} and experienced it as
+            {{ trial.person }} {{ trial.context.action }} and rated it as
             <strong id="trial-state">
               {{ trial.state }} out of 5 stars.
             </strong>
@@ -70,23 +66,24 @@
           highest possible rating.
         </p>
         <p>
-          How negative or positive do you think {{ trial.person }} felt about
-          the {{ trial.context.item }}?
+          How negative or positive do you think {{ trial.person }}’s emotional reaction to the {{ trial.context.item }} was?
         </p>
 
         <!-- <p style="margin-top: 18px"><strong>Valence</strong></p> -->
         <RatingInput
           :count="9"
-          :left="`${trial.person} felt very negative/unpleasant`"
-          :right="`${trial.person} felt very positive/pleasant`"
+          :left="`The emotion was very negative`"
+          :right="`The emotion was very positive`"
           :response.sync="trial.valence"
         />
-        <p>How calm or arousing do you think that emotion was ?</p>
+        <p>
+          How calm or activated do you think {{ trial.person }}’s emotional reaction to the {{ trial.context.item }} was?
+        </p>
         <!-- <p style="margin-top: 18px"><strong>Arousal</strong></p> -->
         <RatingInput
           :count="9"
-          left="The emotion was very calm/passive"
-          right="The emotion was very arousing/exciting"
+          left="The emotion was very calm"
+          right="The emotion was very activated"
           :response.sync="trial.arousal"
         />
 
@@ -140,13 +137,11 @@ import _ from 'lodash';
 import { COUNTRIES_LIST } from '@/data/countryList';
 
 const CONTEXTS = [
-  { action: 'attended a concert', item: 'concert' },
+  { action: 'went to an amusement park', item: 'amusement park' },
   { action: 'tried a pizza', item: 'pizza' },
-  { action: 'watched a movie', item: 'movie' },
-  { action: 'tried a cookie', item: 'cookie' },
-  { action: 'reviewed a restaurant meal', item: 'restaurant meal' },
+  { action: 'watched a basketball match', item: 'basketball match' },
+  { action: 'tried a croissant', item: 'croissant' },
   { action: 'tried a coffee', item: 'coffee' },
-  { action: 'attended a party', item: 'party' }
 ];
 
 const STATES = [1, 2, 3, 4, 5];
