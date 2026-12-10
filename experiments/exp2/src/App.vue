@@ -17,11 +17,11 @@
       </p>
       <ul>
         <li>
-          <strong>Valence</strong>: how negative or positive
+          <strong>Valence</strong>: how negative/unpleasant or positive/pleasant
           the emotion is, and
         </li>
         <li>
-          <strong>Arousal</strong>: how calm or activated the
+          <strong>Arousal</strong>: how meek/calm or intense/arousing the
           emotion is (regardless of whether the emotion is positive or negative).
         </li>
       </ul>
@@ -46,27 +46,32 @@
           scale and {{ trial.attentionCheckA }} for the second
         </p>
         <img :src="`img/${trial.emoji}.png`" style="width: 100px" />
+
+        <div class="rating-section">
         <p>
-          To what extent do you think this emoji expresses a negative or positive emotional state?
+          To what extent do you think this emoji expresses a negative/unpleasant or positive/pleasant emotional state?
         </p>
 
         <RatingInput
           :count="9"
-          left="Very negative"
-          right="Very positive"
+          left="Very negative/unpleasant"
+          right="Very positive/pleasant"
           :response.sync="trial.valence"
         />
+        </div>
 
+        <div class="rating-section">
         <p>
-          To what extent do you think this emoji expresses a calm or activated emotional state?
+          To what extent do you think this emoji expresses a meek/calm or intense/arousing emotional state?
         </p>
 
         <RatingInput
           :count="9"
-          left="Very calm"
-          right="Very activated"
+          left="Very meek/calm"
+          right="Very intense/arousing"
           :response.sync="trial.arousal"
         />
+        </div>
 
         <button
           v-if="trial.arousal != 0 && trial.valence != 0"
@@ -108,16 +113,7 @@
             />
           </label>
         </p>
-        <p>
-          <label>
-            <strong>3. How do you rate your English proficiency?</strong>
-            <RatingInput
-              left="Complete Beginner"
-              right="Native Speaker"
-              :response.sync="demographic.proficiency"
-            />
-          </label>
-        </p>
+  
         <p>
           <label>
             <strong>
@@ -126,7 +122,7 @@
             </strong>
             <RatingInput
               left="Never"
-              right="Almost constantly"
+              right="In almost all texts"
               :response.sync="demographic.emojiUsage"
             />
           </label>
@@ -149,15 +145,13 @@
             demographic.country !== 'Select country' &&
             demographic.age >= 18 &&
             demographic.gender !== null &&
-            demographic.emojiUsage !== null &&
-            demographic.proficiency !== null
+            demographic.emojiUsage !== null
           "
           style="margin-top: 18px"
           @click="
             $magpie.addExpData({
               age: demographic.age,
               gender: demographic.gender,
-              proficiency: demographic.proficiency,
               country: demographic.country,
               emojiUsage: demographic.emojiUsage,
               comments: demographic.comments
@@ -209,7 +203,7 @@ const EMOJIS = [
   'relaxed',
   'relieved',
   'roller_coaster',
-  'skull',
+  'hankey',
   'smile',
   'smiley',
   'smiling_face_with_3_hearts',
@@ -231,7 +225,6 @@ export default {
       demographic: {
         age: null,
         gender: null,
-        proficiency: null,
         emojiUsage: null,
         country: null
       }
@@ -257,7 +250,7 @@ export default {
             trialType: 'attention',
             attentionCheckV: _.sample(STATES), // convenient sampling from 1-5
             attentionCheckA: _.sample(STATES),
-            emoji: 'arrow_up', // resample from the pool
+            emoji: 'arrow_down', // resample from the pool
             arousal: 0,
             valence: 0
           });
@@ -283,4 +276,14 @@ export default {
 #debugging {
   font-size: 10px;
 }
+
+.rating-section {
+  margin-top: 50px;
+  margin-bottom: 50px;
+}
+
+.rating-section p {
+  margin-bottom: 20px;
+}
+
 </style>

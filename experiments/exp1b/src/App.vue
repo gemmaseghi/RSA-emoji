@@ -29,10 +29,10 @@
       </p>
       <ul>
         <li>
-          <strong>Valence</strong>: how negative or positive the emotion was, and
+          <strong>Valence</strong>: how negative/unpleasant or positive/pleasant the emotion was, and
         </li>
         <li>
-          <strong>Arousal</strong>: how calm or activated the emotion was (regardless of whether the emotion was positive or negative). 
+          <strong>Arousal</strong>: how meek/calm or intense/arousing the emotion was (regardless of whether the emotion was positive or negative). 
         </li>
       </ul>
 
@@ -59,33 +59,43 @@
             <strong>{{ trial.attentionCheckA }}</strong> for the second.
           </span>
         </p>
+
         <!-- <p></p>
         <p>On a scale from 1 to 9,</p> -->
         <p id="ratingReminder">
           Reminder: 1 star is the lowest possible rating and 5 stars is the
           highest possible rating.
         </p>
-        <p>
-          How negative or positive do you think {{ trial.person }}’s emotional reaction to the {{ trial.context.item }} was?
-        </p>
 
-        <!-- <p style="margin-top: 18px"><strong>Valence</strong></p> -->
-        <RatingInput
-          :count="9"
-          :left="`The emotion was very negative`"
-          :right="`The emotion was very positive`"
-          :response.sync="trial.valence"
-        />
-        <p>
-          How calm or activated do you think {{ trial.person }}’s emotional reaction to the {{ trial.context.item }} was?
-        </p>
-        <!-- <p style="margin-top: 18px"><strong>Arousal</strong></p> -->
-        <RatingInput
-          :count="9"
-          left="The emotion was very calm"
-          right="The emotion was very activated"
-          :response.sync="trial.arousal"
-        />
+        <div class="rating-section">
+          <p>
+            How negative/unpleasant or positive/pleasant do you think
+            {{ trial.person }}’s emotional reaction to the
+            {{ trial.context.item }} was?
+          </p>
+
+          <RatingInput
+            :count="9"
+            left="The emotional reaction was very negative"
+            right="The emotional reaction was very positive"
+            :response.sync="trial.valence"
+          />
+        </div>
+
+        <div class="rating-section">
+          <p>
+            How meek/calm or intense/arousing do you think
+            {{ trial.person }}’s emotional reaction to the
+            {{ trial.context.item }} was?
+          </p>
+
+          <RatingInput
+            :count="9"
+            left="The emotional reaction was very meek/calm"
+            right="The emotional reaction was very intense/arousing"
+            :response.sync="trial.arousal"
+          />
+        </div>
 
         <button
           v-if="trial.arousal != 0 && trial.valence != 0"
@@ -237,5 +247,14 @@ export default {
   font-size: 13px;
   font-style: italic;
   color: gray;
+}
+
+.rating-section {
+  margin-top: 50px;
+  margin-bottom: 50px;
+}
+
+.rating-section p {
+  margin-bottom: 20px;
 }
 </style>

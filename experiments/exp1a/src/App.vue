@@ -39,14 +39,8 @@
           {{ trial.person }} {{ trial.context.action }} and rated it as
           <strong> {{ trial.state }} out of 5 stars.</strong>
         </p>
-        <p id="ratingReminder">
-          Reminder: 1 star is the lowest possible rating and 5 stars is the
-          highest possible rating.
-        </p>
 
-        <p id="given">How appropriate is the adjective?</p>
-
-        <p v-if="trial.trialType === 'trial'" id="trial-sentence">
+         <p v-if="trial.trialType === 'trial'" id="trial-sentence">
           <strong
             >"{{ trial.person }} thought that the {{ trial.context.item }} was
             <span id="trial-state">{{ trial.adj }}.</span>"</strong
@@ -60,6 +54,13 @@
             For this trial, please select {{ trial.attentionCheck }} on the
             scale."</strong
           >
+        </p>
+
+        <p id="given">How appropriate is the adjective in the sentence given the star rating?</p>
+
+        <p id="ratingReminder">
+          Reminder: 1 star is the lowest possible rating and 5 stars is the
+          highest possible rating.
         </p>
 
         <RatingInput
@@ -231,7 +232,8 @@ export default {
 }
 
 #trial-state {
-  font-style: italic;
+  font-weight: bold;
+  text-decoration: underline;
 }
 
 #debugging {
@@ -239,7 +241,7 @@ export default {
 }
 
 #question {
-  font-style: bold;
+  font-style: italic;
 }
 
 #ratingReminder {
