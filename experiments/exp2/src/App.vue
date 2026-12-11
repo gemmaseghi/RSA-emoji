@@ -5,7 +5,7 @@
     <InstructionScreen :title="'Welcome'">
       <p>Thank you for deciding to participate in our experiment!</p>
       <p>
-        In this experiment, you will be asked to rate the emotional states expressed by emojis. 
+        In this experiment, you will be asked to rate the emotional states expressed by emojis.
       </p>
       <p>Click “Next” to read the instructions.</p>
     </InstructionScreen>
@@ -17,12 +17,10 @@
       </p>
       <ul>
         <li>
-          <strong>Valence</strong>: how negative/unpleasant or positive/pleasant
-          the emotion is, and
+          <strong>Valence</strong>: how negative or positive the emotion was, and
         </li>
         <li>
-          <strong>Arousal</strong>: how meek/calm or intense/arousing the
-          emotion is (regardless of whether the emotion is positive or negative).
+          <strong>Arousal</strong>: how calm/subdued or intense/arousing the emotion was (regardless of whether the emotion was positive or negative).
         </li>
       </ul>
       <p>
@@ -38,7 +36,11 @@
     <!-- and display a screen with a slider rating task
              using the built-in SliderScreen component -->
 
-    <Screen v-for="(trial, i) in trials" :key="i">
+    <Screen
+      v-for="(trial, i) in trials"
+      :key="i"
+      :progress="i / trials.length"
+    >
       <Slide>
         <p>Please consider this emoji:</p>
         <p v-if="trial.trialType === 'attention'">
@@ -49,26 +51,26 @@
 
         <div class="rating-section">
         <p>
-          To what extent do you think this emoji expresses a negative/unpleasant or positive/pleasant emotional state?
+         How negative or positive is the emotional state this emoji expresses?
         </p>
 
         <RatingInput
           :count="9"
-          left="Very negative/unpleasant"
-          right="Very positive/pleasant"
+          left="very negative"
+          right="very positive"
           :response.sync="trial.valence"
         />
         </div>
 
         <div class="rating-section">
         <p>
-          To what extent do you think this emoji expresses a meek/calm or intense/arousing emotional state?
+          How calm/subdued or intense/arousing is the emotional state this emoji expresses?
         </p>
 
         <RatingInput
           :count="9"
-          left="Very meek/calm"
-          right="Very intense/arousing"
+          left="very calm/subdued"
+          right="very intense/arousing"
           :response.sync="trial.arousal"
         />
         </div>
@@ -101,7 +103,7 @@
         <strong>1. What is your age?</strong>
         <p>
           <label>
-            <input v-model="demographic.age" type="number" max="110" min="18" />
+            <input v-model="demographic.age" type="number" max="110" />
           </label>
         </p>
         <p>
@@ -113,23 +115,21 @@
             />
           </label>
         </p>
-  
+
         <p>
-          <label>
-            <strong>
-              4. How frequently do you use or encounter emojis in your daily
-              life?
-            </strong>
-            <RatingInput
-              left="Never"
-              right="In almost all texts"
-              :response.sync="demographic.emojiUsage"
-            />
-          </label>
+          <strong>
+            3. How frequently do you use or encounter emojis in your daily
+            life?
+          </strong>
         </p>
+        <RatingInput
+          left="Never"
+          right="In almost all texts"
+          :response.sync="demographic.emojiUsage"
+        />
         <p>
           <label>
-            <strong> 5. Where do you currently live? </strong>
+            <strong> 4. Where do you currently live? </strong>
             <DropdownInput
               :options="COUNTRIES"
               :response.sync="demographic.country"
@@ -139,14 +139,11 @@
         <p><strong> Further comments (optional) </strong></p>
         <TextareaInput :response.sync="demographic.comments" />
 
+        <p v-if="!demographicComplete" style="margin-top: 18px">
+          Please answer questions 1–4 to submit your results.
+        </p>
         <button
-          v-if="
-            demographic.country !== null &&
-            demographic.country !== 'Select country' &&
-            demographic.age >= 18 &&
-            demographic.gender !== null &&
-            demographic.emojiUsage !== null
-          "
+          :disabled="!demographicComplete"
           style="margin-top: 18px"
           @click="
             $magpie.addExpData({
@@ -168,7 +165,7 @@
     <!-- <PostTestScreen /> -->
 
     <!-- While setting your experiment mode to 'debug' in the magpie config
-       this screen will show the results of the current experiment directly. 
+       this screen will show the results of the current experiment directly.
        Once you switch to directLink or prolific
        this screen will submit the results to your magpie backend -->
     <!-- <DebugResultsScreen /> -->
@@ -226,9 +223,23 @@ export default {
         age: null,
         gender: null,
         emojiUsage: null,
-        country: null
+        country: null,
+        comments: ''
       }
     };
+  },
+  computed: {
+    demographicComplete() {
+      const d = this.demographic;
+      return (
+        d.age !== null &&
+        d.age !== '' &&
+        !!d.gender &&
+        d.emojiUsage !== null &&
+        !!d.country &&
+        d.country !== 'Select country'
+      );
+    }
   },
   methods: {
     makeTrials() {

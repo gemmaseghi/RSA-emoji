@@ -13,7 +13,7 @@
 
     <InstructionScreen :title="'Instruction'">
       <p>
-        On each trial, you will see a person's true rating of a certain experience. 
+        On each trial, you will see a person's true rating of a certain experience.
       </p>
       <p>
         The rating is presented as <strong>“X out of 5 stars”</strong>, where 1
@@ -29,10 +29,10 @@
       </p>
       <ul>
         <li>
-          <strong>Valence</strong>: how negative/unpleasant or positive/pleasant the emotion was, and
+          <strong>Valence</strong>: how negative or positive the emotion was, and
         </li>
         <li>
-          <strong>Arousal</strong>: how meek/calm or intense/arousing the emotion was (regardless of whether the emotion was positive or negative). 
+          <strong>Arousal</strong>: how calm/subdued or intense/arousing the emotion was (regardless of whether the emotion was positive or negative).
         </li>
       </ul>
 
@@ -44,7 +44,11 @@
 
     <!-- and display a screen with a slider rating task
              using the built-in SliderScreen component -->
-    <Screen v-for="(trial, i) in trials" :key="i">
+    <Screen
+      v-for="(trial, i) in trials"
+      :key="i"
+      :progress="i / trials.length"
+    >
       <Slide>
         <p id="trial-context">
           <span v-if="trial.trialType === 'trial'">
@@ -69,30 +73,30 @@
 
         <div class="rating-section">
           <p>
-            How negative/unpleasant or positive/pleasant do you think
+            How negative or positive do you think
             {{ trial.person }}’s emotional reaction to the
             {{ trial.context.item }} was?
           </p>
 
           <RatingInput
             :count="9"
-            left="The emotional reaction was very negative"
-            right="The emotional reaction was very positive"
+            left="very negative"
+            right="very positive"
             :response.sync="trial.valence"
           />
         </div>
 
         <div class="rating-section">
           <p>
-            How meek/calm or intense/arousing do you think
+            How calm/subdued or intense/arousing do you think
             {{ trial.person }}’s emotional reaction to the
             {{ trial.context.item }} was?
           </p>
 
           <RatingInput
             :count="9"
-            left="The emotional reaction was very meek/calm"
-            right="The emotional reaction was very intense/arousing"
+            left="very calm/subdued"
+            right="very intense/arousing"
             :response.sync="trial.arousal"
           />
         </div>

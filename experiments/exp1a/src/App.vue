@@ -13,7 +13,7 @@
 
     <InstructionScreen :title="'Instruction'">
       <p>
-        On each trial, you will see a person's rating of a certain experience. 
+        On each trial, you will see a person's rating of a certain experience.
       </p>
       <p>
         The rating is presented as <strong>“X out of 5 stars”</strong>, where 1
@@ -33,7 +33,11 @@
     <!-- and display a screen with a slider rating task
              using the built-in SliderScreen component -->
 
-    <Screen v-for="(trial, i) in trials" :key="i">
+    <Screen
+      v-for="(trial, i) in trials"
+      :key="i"
+      :progress="i / trials.length"
+    >
       <Slide>
         <p id="given">
           {{ trial.person }} {{ trial.context.action }} and rated it as
@@ -56,7 +60,7 @@
           >
         </p>
 
-        <p id="given">How appropriate is the adjective in the sentence given the star rating?</p>
+        <p id="given">How appropriate is the <u>adjective</u> in the sentence given the star rating?</p>
 
         <p id="ratingReminder">
           Reminder: 1 star is the lowest possible rating and 5 stars is the
