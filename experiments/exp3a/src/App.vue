@@ -2,19 +2,22 @@
 
 <template>
   <Experiment title="rsa emoji experiment 3a">
-    <InstructionScreen :title="'Welcome, nice to see you!'">
+    <InstructionScreen :title="'Welcome'">
+
       <p>Thank you for participating in our experiment!</p>
       <p>
         In this experiment, you will be asked to judge ratings of everyday
-        experiences based on short descriptions.
+        experiences based on short descriptions. TODO
       </p>
       <p>Click “Next” to read the instructions.</p>
+      <pre v-if="$magpie.mode === 'debug'">{{ trials.map((t) => [t.trialType, t.person.name, t.context.item, t.adj, t.emoji, t.attentionCheck].join(' ')).join('\n') }}</pre>
     </InstructionScreen>
 
-    <InstructionScreen id="instruction" :title="'Instruction'">
+
+    <InstructionScreen id="instruction" :title="'Instructions'">
       <p>
         On each trial, you will see a short comment written by a person about an
-        experience (for example, a movie or a restaurant meal).
+        experience (for example, a movie or a restaurant meal). TODO
       </p>
       <p>You will be asked to make three judgments:</p>
       <ul>
@@ -57,28 +60,29 @@
       :key="i"
       :progress="(i + 1) / trials.length"
     >
-      <!-- ATTENTION CHECK -->
       <Slide>
-        <div v-if="trial.trialType === 'attention'">
-          <p id="given">
-            {{ trial.person.name }} {{ trial.context.action }}.
-            {{ trial.person.name }} sent this message to you:
-          </p>
+        <p>
+          Imagine your friend {{ trial.person.name }} asked you yesterday for a
+          {{ trial.context.item }} recommendation for later that day, and you
+          suggested your favourite {{ trial.context.place }},
+          {{ trial.context.placeName }}.
+        </p>
+        <button v-if="!trial.storyRead" @click="trial.storyRead = true">
+          Next
+        </button>
 
-          <p id="trial-sentence">
-            <strong>
-              "The {{ trial.context.item }} was
-              <span id="trial-state">
-                {{ trial.adj
-                }}<span v-if="trial.emoji !== ''" id="trial-emoji">
-                  {{ trial.emoji }}</span
-                >.</span
-              >
-              For this trial, please select {{ trial.attentionCheck }} on the
-              scale."
-            </strong>
-          </p>
+        <template v-else>
+          <p>Today, you want to know how it went. Click the send button to message {{ trial.person.name }}.</p>
+          <PhoneChat
+            :name="trial.person.name"
+            :message="'How was ' + trial.context.placeName + '?'"
+            :reply="reply(trial)"
+            @end="trial.chatEnded = true"
+          />
+        </template>
 
+        <!-- ATTENTION CHECK -->
+        <div v-if="trial.chatEnded && trial.trialType === 'attention'">
           <strong>
             How do you think {{ trial.person.name }} would have truly liked the
             experience?
@@ -119,25 +123,7 @@
         <!-- MAIN TRIAL -->
 
         <!-- v-if="trial.page === 'experience'" -->
-        <div v-else>
-          <div>
-            <p id="given">
-              {{ trial.person.name }} {{ trial.context.action }}.
-              {{ trial.person.name }} sent this message to you.
-            </p>
-
-            <p id="trial-sentence">
-              <strong>
-                "The {{ trial.context.item }} was
-                <span id="trial-state">
-                  {{ trial.adj
-                  }}<span v-if="trial.emoji !== ''" id="trial-emoji">
-                    {{ trial.emoji }}</span
-                  >.</span
-                >"
-              </strong>
-            </p>
-          </div>
+        <div v-else-if="trial.chatEnded">
           <p>What do you think of {{ trial.person.name }}'s utterance?</p>
 
           <strong>
@@ -224,16 +210,15 @@
 
 <script>
 import _ from 'lodash';
+import PhoneChat from "../../custom_components/PhoneChat.vue";
 // import { COUNTRIES_LIST } from '@/data/countryList';
 
 const CONTEXTS = [
-  { action: 'attended a concert', item: 'concert' },
-  { action: 'tried a pizza', item: 'pizza' },
-  { action: 'watched a movie', item: 'movie' },
-  { action: 'tried a cookie', item: 'cookie' },
-  { action: 'reviewed a restaurant meal', item: 'restaurant meal' },
-  { action: 'tried a coffee', item: 'coffee' },
-  { action: 'attended a party', item: 'party' }
+  { action: 'went to an amusement park', item: 'amusement park', place: 'TODO', placeName: 'TODO' },
+  { action: 'tried a pizza', item: 'pizza', place: 'TODO', placeName: 'TODO' },
+  { action: 'watched a basketball match', item: 'basketball match', place: 'TODO', placeName: 'TODO' },
+  { action: 'tried a croissant', item: 'croissant', place: 'TODO', placeName: 'TODO' },
+  { action: 'tried a coffee', item: 'coffee', place: 'café', placeName: 'Rivet' },
 ];
 
 const STATES = [1, 2, 3, 4, 5];
@@ -322,6 +307,7 @@ const EMOJIS_MAPPING = {
 
 export default {
   name: 'AppExperiment3a',
+  components: { PhoneChat },
   data() {
     return {
       trials: this.makeTrials()
@@ -329,6 +315,14 @@ export default {
   },
 
   methods: {
+    reply(trial) {
+      const emoji = trial.emoji ? ' ' + trial.emoji : '';
+      const check =
+        trial.trialType === 'attention'
+          ? ` For this trial, please select ${trial.attentionCheck} on the scale.`
+          : '';
+      return `The ${trial.context.item} was ${trial.adj}${emoji}.${check}`;
+    },
     makeTrials() {
       // update 20260322
       // Round 1: shuffled list of all 5 adjectives
@@ -413,7 +407,9 @@ export default {
             inferredState: 0,
             inferredGoalState: 0,
             inferredGoalVelnceArousal: 0,
-            inferredGoalAll: 0
+            inferredGoalAll: 0,
+            storyRead: false,
+          chatEnded: false
           });
         }
 
@@ -428,7 +424,9 @@ export default {
           inferredState: 0,
           inferredGoalState: 0,
           inferredGoalVelnceArousal: 0,
-          inferredGoalAll: 0
+          inferredGoalAll: 0,
+          storyRead: false,
+          chatEnded: false
         });
       }
 
