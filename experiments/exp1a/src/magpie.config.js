@@ -1,10 +1,10 @@
 export default {
-  experimentId: '55',
+  experimentId: '87',
   serverUrl: 'https://magpie-cogsciprag.fly.dev',
   socketUrl: 'wss://magpie-cogsciprag.fly.dev/socket',
-  completionUrl: 'https://app.prolific.com/submissions/complete?cc=CVZ2ZGX8',
-  contactEmail: 'test@random.com',
+  completionUrl: 'https://app.prolific.com/submissions/complete?cc=C14S4FC8',
+  contactEmail: 'gemma.seghi@uni-tuebingen.de',
   // Either 'debug', 'directLink' or 'prolific'
-  mode: 'debug',
+  mode: 'prolific',
   language: 'en'
 };
