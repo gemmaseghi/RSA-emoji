@@ -1,58 +1,52 @@
 <!-- experiment 3a: full interpretation, inferred state and inferred goals -->
 
 <template>
-  <Experiment title="rsa emoji experiment 3a">
-    <InstructionScreen :title="'Welcome'">
-
-      <p>Thank you for participating in our experiment!</p>
-      <p>
-        In this experiment, you will be asked to judge ratings of everyday
-        experiences based on short descriptions. TODO
-      </p>
-      <p>Click “Next” to read the instructions.</p>
-      <pre v-if="$magpie.mode === 'debug'">{{ trials.map((t) => [t.trialType, t.person.name, t.context.item, t.adj, t.emoji, t.attentionCheck].join(' ')).join('\n') }}</pre>
-    </InstructionScreen>
-
+  <Experiment title="text exchange">
 
     <InstructionScreen id="instruction" :title="'Instructions'">
       <p>
-        On each trial, you will see a short comment written by a person about an
-        experience (for example, a movie or a restaurant meal). TODO
+        In this experiment, you will be interacting with an imaginary friend who asked you to recommend an experience (for example, going to an amusement park or getting a meal at a restaurant).
+        The friend then texts you about their experience, and you will be asked to make judgements based on their message.
       </p>
-      <p>You will be asked to make three judgments:</p>
+      <p>
+        We will ask you multiple times about different friends and experiences, so please read each message carefully.
+      </p>
+      <!-- <p>You will be asked to make three judgments:</p>
       <ul>
         <li>
           How much the person
-          <strong>
+          <b>
             truly liked the experience, as if they were giving a genuine rating
             on a scale
-          </strong>
+          </b>
           from 1 star (not at all) to 5 stars (very much).
         </li>
         <li>
           How likely it is that the person wanted to
-          <strong>communicate how much they liked it </strong>.
+          <b>communicate how much they liked it </b>.
         </li>
         <li>
           How likely it is that the person wanted to
-          <strong>communicate their emotional reaction</strong>.
+          <b>communicate their emotional reaction</b>.
         </li>
         <p>For example, if a person says:</p>
         <p style="font-style: italic">"The book was boring."</p>
         <p>
           The person might be trying to
-          <strong>report their impression of the quality</strong> of the book.
+          <b>report their impression of the quality</b> of the book.
           Alternatively, they might be trying to
-          <strong>emphasize their emotional feeling</strong> about the book.
+          <b>emphasize their emotional feeling</b> about the book.
         </p>
         <p>
           The person
-          <strong>may have more than one communicative goal </strong>at the same
+          <b>may have more than one communicative goal </b>at the same
           time.
         </p>
       </ul>
 
-      <p>Click “Next” to begin.</p>
+      <p>Click “Next” to begin.</p> -->
+
+      <pre v-if="$magpie.mode === 'debug'">{{ trials.map((t) => [t.trialType, t.person.name, t.context.item, t.adj, t.emoji, t.attentionCheck].join(' ')).join('\n') }}</pre>
     </InstructionScreen>
 
     <Screen
@@ -62,34 +56,48 @@
     >
       <Slide>
         <p>
-          Imagine your friend {{ trial.person.name }} asked you yesterday for a
-          {{ trial.context.item }} recommendation for later that day, and you
+          Yesterday, your friend {{ trial.person.name }} wanted to
+          {{ trial.context.action }} and asked you for a recommendation. You
           suggested your favourite {{ trial.context.place }},
           {{ trial.context.placeName }}.
         </p>
         <button v-if="!trial.storyRead" @click="trial.storyRead = true">
-          Next
+          Continue
         </button>
 
         <template v-else>
-          <p>Today, you want to know how it went. Click the send button to message {{ trial.person.name }}.</p>
+          <p>
+            Now you want to know how it went. Click the arrow button to send {{ trial.person.name }} the message.</p>
           <PhoneChat
             :name="trial.person.name"
             :message="'How was ' + trial.context.placeName + '?'"
-            :reply="reply(trial)"
             @end="trial.chatEnded = true"
-          />
+          >
+            <template #reply>
+              The {{ trial.context.item }} was <span class="adj-emoji">{{ trial.adj }}<template v-if="trial.emoji">&nbsp;<img
+                class="chat-emoji"
+                :src="`img/${trial.emoji}.png`"
+              /></template></span>
+              <template v-if="trial.trialType === 'attention'">
+                For this trial, please select {{ trial.attentionCheck }} on the scale.
+              </template>
+            </template>
+          </PhoneChat>
         </template>
+
+        <br/><br/>
 
         <!-- ATTENTION CHECK -->
         <div v-if="trial.chatEnded && trial.trialType === 'attention'">
-          <strong>
-            How do you think {{ trial.person.name }} would have truly liked the
-            experience?
-          </strong>
-          <p id="ratingReminder">
-            as if they were giving a genuine rating on a star scale from 1 star
-            (not at all) to 5 stars (very much)
+          <p>
+            <b>
+              How do you think {{ trial.person.name }} would have truly liked the
+              experience?
+            </b>
+            <span id="ratingReminder">
+              as if they were giving a genuine rating on a star scale from 1 star
+              (not at all) to 5 stars (very much)
+            </span>
           </p>
 
           <RatingInput
@@ -124,47 +132,52 @@
 
         <!-- v-if="trial.page === 'experience'" -->
         <div v-else-if="trial.chatEnded">
-          <p>What do you think of {{ trial.person.name }}'s utterance?</p>
+          <!-- <p>What do you think of {{ trial.person.name }}'s utterance?</p> -->
+          <div class="question-block">
+            <p>
+              How much do you think {{ trial.person.name }} <b>truly liked</b> the
+              experience?
+              <br />
+              <span id="ratingReminder">
+                (as if they were giving a genuine rating on a star scale from 1 star
+                (not at all) to 5 stars (very much))
+              </span>
+            </p>
+            <RatingInput
+              :count="5"
+              left="not at all"
+              right="very much"
+              :response.sync="trial.inferredState"
+            />
+          </div>
 
-          <strong>
-            How do you think {{ trial.person.name }} would have truly liked the
-            experience?
-          </strong>
-          <p id="ratingReminder">
-            as if they were giving a genuine rating on a star scale from 1 star
-            (not at all) to 5 stars (very much)
-          </p>
+          <div class="question-block">
+            <p>
+              How likely is it that {{ trial.person.name }} wanted to
+              communicate <b>how much {{ trial.person.pronoun }} liked</b> the
+              {{ trial.context.item }}?
+            </p>
+            <RatingInput
+              :count="9"
+              left="very unlikely"
+              right="very likely"
+              :response.sync="trial.goalState"
+            />
+          </div>
 
-          <RatingInput
-            :count="5"
-            left="not at all"
-            right="very much"
-            :response.sync="trial.inferredState"
-          />
-
-          <strong>
-            How likely do you think {{ trial.person.name }} wanted to
-            communicate how much {{ trial.person.pronoun }} liked the
-            {{ trial.context.item }}?
-          </strong>
-          <RatingInput
-            :count="9"
-            left="very unlikely"
-            right="very likely"
-            :response.sync="trial.goalState"
-          />
-
-          <strong>
-            How likely did {{ trial.person.name }} want to communicate the
-            emotion {{ trial.person.pronoun }} felt about the
-            {{ trial.context.item }}?
-          </strong>
-          <RatingInput
-            :count="9"
-            left="very unlikely"
-            right="very likely"
-            :response.sync="trial.goalEmotion"
-          />
+          <div class="question-block">
+            <p>
+              How likely is it that {{ trial.person.name }} wanted to
+              communicate <b>how {{ trial.person.pronoun }} felt</b> about the
+              {{ trial.context.item }}?
+            </p>
+            <RatingInput
+              :count="9"
+              left="very unlikely"
+              right="very likely"
+              :response.sync="trial.goalEmotion"
+            />
+          </div>
 
           <button
             v-if="
@@ -214,17 +227,14 @@ import PhoneChat from "../../custom_components/PhoneChat.vue";
 // import { COUNTRIES_LIST } from '@/data/countryList';
 
 const CONTEXTS = [
-  { action: 'went to an amusement park', item: 'amusement park', place: 'TODO', placeName: 'TODO' },
-  { action: 'tried a pizza', item: 'pizza', place: 'TODO', placeName: 'TODO' },
-  { action: 'watched a basketball match', item: 'basketball match', place: 'TODO', placeName: 'TODO' },
-  { action: 'tried a croissant', item: 'croissant', place: 'TODO', placeName: 'TODO' },
-  { action: 'tried a coffee', item: 'coffee', place: 'café', placeName: 'Rivet' },
+  { action: 'go to an amusement park', item: 'amusement park', place: 'one', placeName: 'Dome Park' },
+  { action: 'try a pizza', item: 'pizza', place: 'pizzeria', placeName: 'Tony\'s' },
+  { action: 'watch a basketball match', item: 'basketball match', place: 'arena', placeName: 'Bexfield' },
+  { action: 'try a croissant', item: 'croissant', place: 'bakery', placeName: 'Pieb' },
+  { action: 'try a coffee', item: 'coffee', place: 'café', placeName: 'Rivet' },
 ];
 
 const STATES = [1, 2, 3, 4, 5];
-const GOOD_ADJECTIVES = ['good', 'amazing'];
-const NEUTRAL_ADJECTIVES = ['okay'];
-const BAD_ADJECTIVES = ['terrible', 'bad'];
 const ALL_ADJECTIVES = ['good', 'amazing', 'okay', 'terrible', 'bad'];
 const PERSONS = [
   { name: 'Alice', pronoun: 'she' },
@@ -256,54 +266,65 @@ const PERSONS = [
   { name: 'Peter', pronoun: 'he' }
 ]; // 27 names
 
-const GOOD_EMOJIS = [
-  'grinning',
+// same emojis as in exp2 (images in public/img), split by valence so that
+// adjective and emoji are always congruent
+const POSITIVE_EMOJIS = [
+  'blush',
+  'face_holding_back_tears',
+  'fire',
+  'grin',
+  'heart_eyes',
+  'hugging_face',
+  'relaxed',
+  'relieved',
   'slightly_smiling_face',
   'smile',
-  'relaxed',
-  'laughing'
+  'smiley',
+  'smiling_face_with_3_hearts',
+  'star_struck'
 ];
 
-const NEUTRAL_EMOJIS = ['neutral_face', 'kissing'];
+// object emojis, each only used with its matching context item
+const NEUTRAL_EMOJIS = {
+  basketball: 'basketball match',
+  coffee: 'coffee',
+  croissant: 'croissant',
+  pizza: 'pizza',
+  roller_coaster: 'amusement park'
+};
 
-const BAD_EMOJIS = [
-  'pensive',
-  'slightly_frowning_face',
-  'weary',
-  'white_frowning_face',
-  'angry'
-];
-
-const ALL_EMOJIS = [
+const NEGATIVE_EMOJIS = [
   'angry',
-  'grinning',
-  'kissing',
-  'laughing',
-  'neutral_face',
-  'pensive',
-  'relaxed',
+  'confounded',
+  'confused',
+  'cry',
+  'disappointed',
+  'hankey',
+  'persevere',
   'slightly_frowning_face',
-  'slightly_smiling_face',
-  'smile',
+  'sob',
+  'sweat',
+  'tired_face',
   'weary',
   'white_frowning_face'
 ];
 
-const EMOJIS_MAPPING = {
-  angry: '😠',
-  grinning: '😀',
-  kissing: '😗',
-  laughing: '😆',
-  neutral_face: '😐',
-  pensive: '😔',
-  relaxed: '☺️',
-  slightly_frowning_face: '🙁',
-  slightly_smiling_face: '🙂',
-  smile: '😊',
-  weary: '😩',
-  white_frowning_face: '☹️',
-  null: ''
+const EMOJIS_BY_ADJECTIVE = {
+  good: POSITIVE_EMOJIS,
+  amazing: POSITIVE_EMOJIS,
+  okay: Object.keys(NEUTRAL_EMOJIS),
+  bad: NEGATIVE_EMOJIS,
+  terrible: NEGATIVE_EMOJIS
 };
+
+const sampleEmoji = (adj, exclude = []) =>
+  _.sample(_.difference(EMOJIS_BY_ADJECTIVE[adj], exclude));
+
+// object emojis determine the context, otherwise it is random
+const sampleContext = (emoji) =>
+  emoji in NEUTRAL_EMOJIS
+    ? CONTEXTS.find((c) => c.item === NEUTRAL_EMOJIS[emoji])
+    : _.sample(CONTEXTS);
 
 export default {
   name: 'AppExperiment3a',
@@ -315,120 +336,50 @@ export default {
   },
 
   methods: {
-    reply(trial) {
-      const emoji = trial.emoji ? ' ' + trial.emoji : '';
-      const check =
-        trial.trialType === 'attention'
-          ? ` For this trial, please select ${trial.attentionCheck} on the scale.`
-          : '';
-      return `The ${trial.context.item} was ${trial.adj}${emoji}.${check}`;
-    },
     makeTrials() {
-      // update 20260322
-      // Round 1: shuffled list of all 5 adjectives
-      const firstList = _.shuffle([...ALL_ADJECTIVES]);
+      // each adjective once with a congruent emoji (none repeated) and once without
+      const usedEmojis = [];
+      const items = ALL_ADJECTIVES.flatMap((adj) => {
+        const emoji = sampleEmoji(adj, usedEmojis);
+        usedEmojis.push(emoji);
+        return [{ adj, emoji }, { adj, emoji: null }];
+      });
 
-      // Round 2: reshuffle until first item differs from last of round 1
-      let secondList = _.shuffle([...ALL_ADJECTIVES]);
-      while (secondList[0] === firstList[firstList.length - 1]) {
-        secondList = _.shuffle([...ALL_ADJECTIVES]);
-      }
+      // random order, but never the same adjective in two consecutive main trials
+      let order;
+      do {
+        order = _.shuffle(items);
+      } while (order.some((item, i) => i > 0 && item.adj === order[i - 1].adj));
 
-      const getSentimentGroup = (adj) => {
-        if (GOOD_ADJECTIVES.includes(adj)) return 'good';
-        if (NEUTRAL_ADJECTIVES.includes(adj)) return 'neutral';
-        if (BAD_ADJECTIVES.includes(adj)) return 'bad';
-        throw new Error(`Unknown adjective: ${adj}`);
-      };
+      const makeTrial = (trialType, { adj, emoji }, person) => ({
+        trialType,
+        attentionCheck: trialType === 'attention' ? _.sample(STATES) : null,
+        person,
+        context: sampleContext(emoji),
+        adj,
+        emoji,
+        inferredState: 0,
+        goalState: 0,
+        goalEmotion: 0,
+        storyRead: false,
+        chatEnded: false
+      });
 
-      const sampleEmojiForAdjective = (adj) => {
-        const sentimentGroup = getSentimentGroup(adj);
-        if (sentimentGroup === 'good') {
-          return _.sample(GOOD_EMOJIS);
-        } else if (sentimentGroup === 'neutral') {
-          return _.sample(NEUTRAL_EMOJIS);
-        } else if (sentimentGroup === 'bad') {
-          return _.sample(BAD_EMOJIS);
-        }
-        throw new Error(`Unknown sentiment group: ${sentimentGroup}`);
-      };
+      // unique person per main trial
+      const persons = _.sampleSize(PERSONS, order.length);
+      const trials = order.map((item, i) => makeTrial('trial', item, persons[i]));
 
-      const combinedItems = [
-        ...firstList.map((adj) => ({
-          adj,
-          emoji: sampleEmojiForAdjective(adj)
-        })),
-        ...secondList.map((adj) => ({
-          adj,
-          emoji: 'null'
-        }))
-      ];
-
-      // original
-
-      // Shuffle final 10 items
-      const shuffledCombos = _.shuffle(combinedItems);
-
-      const shuffledCombos1 = _.shuffle(shuffledCombos.slice(0, 5));
-      let shuffledCombos2 = _.shuffle(shuffledCombos.slice(5));
-      while (
-        shuffledCombos2[0] === shuffledCombos1[shuffledCombos1.length - 1]
-      ) {
-        shuffledCombos2 = _.shuffle(shuffledCombos2);
-      }
-
-      const finalShuffledCombos = [...shuffledCombos1, ...shuffledCombos2];
-
-      // Use unique persons for the 10 main trials
-      const shuffledPersons = _.shuffle(PERSONS).slice(
-        0,
-        finalShuffledCombos.length
-      );
-
-      const nMain = finalShuffledCombos.length;
-
-      const attentionPositions = [
-        Math.floor(nMain / 3),
-        Math.floor((2 * nMain) / 3)
-      ];
-
-      const trials = [];
-
-      for (let i = 0; i < nMain; i++) {
-        // attention trial
-        if (attentionPositions.includes(i)) {
-          trials.push({
-            trialType: 'attention',
-            attentionCheck: _.sample(STATES),
-            person: _.sample(PERSONS),
-            context: _.sample(CONTEXTS),
-            emoji: EMOJIS_MAPPING[_.sample(ALL_EMOJIS)],
-            adj: _.sample(ALL_ADJECTIVES),
-            inferredState: 0,
-            inferredGoalState: 0,
-            inferredGoalVelnceArousal: 0,
-            inferredGoalAll: 0,
-            storyRead: false,
-          chatEnded: false
-          });
-        }
-
-        // main trial
-        trials.push({
-          trialType: 'trial',
-          attentionCheck: null,
-          person: shuffledPersons[i], // unique per main trial
-          context: _.sample(CONTEXTS),
-          adj: finalShuffledCombos[i].adj,
-          emoji: EMOJIS_MAPPING[finalShuffledCombos[i].emoji],
-          inferredState: 0,
-          inferredGoalState: 0,
-          inferredGoalVelnceArousal: 0,
-          inferredGoalAll: 0,
-          storyRead: false,
-          chatEnded: false
-        });
-      }
+      // insert attention checks after 1/3 and 2/3 of the main trials (last one
+      // first, so that the earlier position doesn't shift)
+      [2 / 3, 1 / 3].forEach((fraction) => {
+        const adj = _.sample(ALL_ADJECTIVES);
+        const item = { adj, emoji: sampleEmoji(adj) };
+        trials.splice(
+          Math.floor(order.length * fraction),
+          0,
+          makeTrial('attention', item, _.sample(PERSONS))
+        );
+      });
 
       return trials;
     }
@@ -437,9 +388,6 @@ export default {
 </script>
 
 <style>
-/* p {
-  font-weight: bold;
-} */
 
 #trial-context {
   font-size: 20px;
@@ -449,16 +397,22 @@ export default {
   font-size: 20px;
 }
 
-/* #trial-state {
-  font-style: italic;
-} */
-
 #instruction {
   font-size: 16px;
 }
 
 #trial-emoji {
   font-size: 22px;
+}
+
+/* keep the emoji on the same line as the adjective */
+.adj-emoji {
+  white-space: nowrap;
+}
+
+.chat-emoji {
+  height: 1.3em;
+  vertical-align: middle;
 }
 
 #debugging {
@@ -475,7 +429,15 @@ export default {
   color: gray;
 }
 
-/* #given {
-  font-size: 16px;
-} */
+.question-block {
+  margin-bottom: 40px;
+}
+
+.question-block p {
+  margin-bottom: 0;
+}
+
+.question-block .rating .options {
+  margin: 10px 0 0;
+}
 </style>

@@ -70,7 +70,7 @@ onUnmounted(() => clearTimeout(timer))
 
         <div class="messages">
           <div v-if="sent" class="msg me">{{ message }}</div>
-          <div v-if="replied" class="msg them">{{ reply }}</div>
+          <div v-if="replied" class="msg them"><slot name="reply">{{ reply }}</slot></div>
         </div>
 
         <div class="input-bar">
@@ -96,8 +96,8 @@ onUnmounted(() => clearTimeout(timer))
 
 <style scoped>
 .phone {
-  width: 240px;
-  aspect-ratio: 9 / 19;
+  width: 260px;
+  aspect-ratio: 9 / 18;
   border: 10px solid #1c1c1e;
   border-radius: 40px;
   background: #fff;
@@ -141,11 +141,32 @@ onUnmounted(() => clearTimeout(timer))
 }
 
 .msg {
-  max-width: 70%;
+  max-width: 85%;
   padding: 8px 12px;
   border-radius: 18px;
   line-height: 1.3;
   text-align: left;
+  position: relative;
+}
+
+/* speech bubble tail */
+.msg::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+}
+
+.them::after {
+  left: -6px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.me::after {
+  right: -6px;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 
 .them {
