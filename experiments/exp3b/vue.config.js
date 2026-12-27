@@ -1,5 +1,10 @@
 module.exports = {
   configureWebpack: {
+    resolve: {
+      alias: {
+        vue$: require.resolve('vue/dist/vue.runtime.esm.js')
+      }
+    },
     module: {
       rules: [
         {
