@@ -1,43 +1,32 @@
 <!-- experiment 3b: full interpretation, inferred emotion -->
 
 <template>
-  <Experiment title="rsa emoji experiment 3b">
-    <InstructionScreen :title="'Welcome, nice to see you!'">
-      <p>Thank you for participating in our experiment!</p>
-      <p>
-        In this experiment, you will be asked to judge the emotions of a person
-        who gives a short comment on everyday experiences (like going to a
-        restaurant).
-      </p>
-      <p>Click “Next” to read the instructions.</p>
-    </InstructionScreen>
+  <Experiment title="text exchange">
 
-    <InstructionScreen :title="'Instruction'">
+    <InstructionScreen id="instruction" :title="'Instructions'">
       <p>
-        On each trial, you will see a short comment from a person describing an
-        experience (for example, a movie or a restaurant meal).
+        In this experiment, you will be interacting with an imaginary friend who asked you to recommend an experience (for example, going to an amusement park or getting a meal at a restaurant).
+        The friend then texts you about their experience, and you will be asked to make judgements based on their message.
       </p>
       <p>
-        Your task is to rate the person’s emotion based on this comment, in
+        We will ask you multiple times about different friends and experiences, so please read each message carefully.
+      </p>
+      <p>
+        Your task is to rate your friend's emotion based on their message, in
         terms of two dimensions:
       </p>
       <ul>
         <li>
-          <strong>Valence</strong>: how negative/unpleasant or positive/pleasant
-          the emotion was, and
+          <b>Valence</b>: how negative or positive the emotion was, and
         </li>
         <li>
-          <strong>Arousal</strong>: how calm/passive or intense/exciting the
-          emotion was.
+          <b>Arousal</b>: how calm/subdued or intense/arousing the emotion was
+          (regardless of whether the emotion was positive or negative).
         </li>
       </ul>
-      <p>Click “Next” to begin.</p>
+
+      <pre v-if="$magpie.mode === 'debug'">{{ trials.map((t) => [t.trialType, t.person.name, t.context.item, t.adj, t.emoji, t.attentionCheckV].join(' ')).join('\n') }}</pre>
     </InstructionScreen>
-
-    <!-- We iterate over our experiment trials -->
-
-    <!-- and display a screen with a slider rating task
-             using the built-in SliderScreen component -->
 
     <Screen
       v-for="(trial, i) in trials"
@@ -45,88 +34,91 @@
       :progress="(i + 1) / trials.length"
     >
       <Slide>
-        <p id="trial-context"></p>
         <p>
-          {{ trial.person }} {{ trial.context.action }}. {{ trial.person }} sent
-          this message to you:
+          Yesterday, your friend {{ trial.person.name }} wanted to
+          {{ trial.context.action }} and asked you for a recommendation. You
+          suggested your favourite {{ trial.context.place }},
+          {{ trial.context.placeName }}.
         </p>
-        <p v-if="trial.trialType === 'trial'">
-          <strong>
-            "The {{ trial.context.item }} was
-            <span id="trial-state">
-              {{ trial.adj
-              }}<span v-if="trial.emoji !== ''" id="trial-emoji">
-                {{ trial.emoji }}</span
-              >.</span
-            >"
-          </strong>
-        </p>
-        <p v-else>
-          <strong>
-            "The {{ trial.context.item }} was
-            <span id="trial-state">
-              {{ trial.adj
-              }}<span v-if="trial.emoji !== ''" id="trial-emoji">
-                {{ trial.emoji }}</span
-              >.</span
-            >
-
-            For this trial, please select {{ trial.attentionCheckV }} on the
-            scale"
-          </strong>
-        </p>
-
-        <!-- <p>
-          How negative or positive do you think {{ trial.person }} felt about
-          the {{ trial.context.item }}?
-        </p> -->
-
-        <p>
-          How negative or positive do you think {{ trial.person }} felt about
-          the {{ trial.context.item }}?
-        </p>
-
-        <!-- <p style="margin-top: 18px"><strong>Valence</strong></p> -->
-        <RatingInput
-          :count="9"
-          :left="`${trial.person} felt very negative/unpleasant`"
-          :right="`${trial.person} felt very positive/pleasant`"
-          :response.sync="trial.inferredValence"
-        />
-        <div v-if="trial.trialType === 'trial'">
-          <p>How calm or arousing do you think that emotion was ?</p>
-          <!-- <p style="margin-top: 18px"><strong>Arousal</strong></p> -->
-          <RatingInput
-            :count="9"
-            left="The emotion was very calm/passive"
-            right="The emotion was very arousing/exciting"
-            :response.sync="trial.inferredArousal"
-          />
-        </div>
-        <div v-else></div>
-        <button
-          v-if="
-            trial.trialType === 'trial'
-              ? trial.inferredValence != 0 && trial.inferredArousal != 0
-              : trial.inferredValence != 0
-          "
-          style="margin-top: 18px"
-          @click="
-            $magpie.measurements.context = trial.context.item;
-            $magpie.measurements.adj = trial.adj;
-            $magpie.measurements.emoji = trial.emoji ? trial.emoji : 'null';
-            $magpie.measurements.inferredValence = trial.inferredValence;
-            $magpie.measurements.inferredArousal = trial.inferredArousal;
-            $magpie.measurements.trialType = trial.trialType;
-            $magpie.measurements.attentionCheckV = trial.attentionCheckV;
-            $magpie.measurements.isPassedAttention =
-              trial.trialType === 'trial' ||
-              trial.attentionCheckV === trial.inferredValence;
-            $magpie.saveAndNextScreen();
-          "
-        >
-          Next
+        <button v-if="!trial.storyRead" @click="trial.storyRead = true">
+          Continue
         </button>
+
+        <template v-else>
+          <p>
+            Now you want to know how it went. Click the arrow button to send {{ trial.person.name }} the message.</p>
+          <PhoneChat
+            :name="trial.person.name"
+            :message="'How was ' + trial.context.placeName + '?'"
+            @end="trial.chatEnded = true"
+          >
+            <template #reply>
+              The {{ trial.context.item }} was <span class="adj-emoji">{{ trial.adj }}<template v-if="trial.emoji">&nbsp;<img
+                class="chat-emoji"
+                :src="`img/${trial.emoji}.png`"
+              /></template></span>
+              <template v-if="trial.trialType === 'attention'">
+                For this trial, please select {{ trial.attentionCheckV }} on the scale.
+              </template>
+            </template>
+          </PhoneChat>
+        </template>
+
+        <br/><br/>
+
+        <!-- attention checks only ask for valence -->
+        <div v-if="trial.chatEnded">
+          <div class="question-block">
+            <p>
+              How negative or positive do you think
+              {{ trial.person.name }}’s emotional reaction to the
+              {{ trial.context.item }} was?
+            </p>
+            <RatingInput
+              :count="9"
+              left="very negative"
+              right="very positive"
+              :response.sync="trial.inferredValence"
+            />
+          </div>
+
+          <div v-if="trial.trialType === 'trial'" class="question-block">
+            <p>
+              How calm/subdued or intense/arousing do you think
+              {{ trial.person.name }}’s emotional reaction to the
+              {{ trial.context.item }} was?
+            </p>
+            <RatingInput
+              :count="9"
+              left="very calm/subdued"
+              right="very intense/arousing"
+              :response.sync="trial.inferredArousal"
+            />
+          </div>
+
+          <button
+            v-if="
+              trial.inferredValence &&
+              (trial.trialType === 'attention' || trial.inferredArousal)
+            "
+            style="margin-top: 18px"
+            @click="
+              $magpie.measurements.context = trial.context.item;
+              $magpie.measurements.adj = trial.adj;
+              $magpie.measurements.emoji = trial.emoji ? trial.emoji : 'null';
+              $magpie.measurements.inferredValence = trial.inferredValence;
+              $magpie.measurements.inferredArousal = trial.inferredArousal;
+              $magpie.measurements.trialType = trial.trialType;
+              $magpie.measurements.attentionCheckV = trial.attentionCheckV;
+              $magpie.measurements.isPassedAttention =
+                trial.trialType === 'trial' ||
+                trial.attentionCheckV === trial.inferredValence;
+              $magpie.saveAndNextScreen();
+            "
+          >
+            Next
+          </button>
+        </div>
       </Slide>
     </Screen>
 
@@ -143,105 +135,112 @@
 
 <script>
 import _ from 'lodash';
+import PhoneChat from "../../custom_components/PhoneChat.vue";
 // import { COUNTRIES_LIST } from '@/data/countryList';
 
 const CONTEXTS = [
-  { action: 'attended a concert', item: 'concert' },
-  { action: 'tried a pizza', item: 'pizza' },
-  { action: 'watched a movie', item: 'movie' },
-  { action: 'tried a cookie', item: 'cookie' },
-  { action: 'reviewed a restaurant meal', item: 'restaurant meal' },
-  { action: 'tried a coffee', item: 'coffee' },
-  { action: 'attended a party', item: 'party' }
+  { action: 'go to an amusement park', item: 'amusement park', place: 'one', placeName: 'Dome Park' },
+  { action: 'try a pizza', item: 'pizza', place: 'pizzeria', placeName: 'Tony\'s' },
+  { action: 'watch a basketball match', item: 'basketball match', place: 'arena', placeName: 'Bexfield' },
+  { action: 'try a croissant', item: 'croissant', place: 'bakery', placeName: 'Pieb' },
+  { action: 'try a coffee', item: 'coffee', place: 'café', placeName: 'Rivet' },
 ];
 
 const STATES = [1, 2, 3, 4, 5];
-const GOOD_ADJECTIVES = ['good', 'amazing'];
-const NEUTRAL_ADJECTIVES = ['okay'];
-const BAD_ADJECTIVES = ['terrible', 'bad'];
 const ALL_ADJECTIVES = ['good', 'amazing', 'okay', 'terrible', 'bad'];
 const PERSONS = [
-  'Alice',
-  'Bob',
-  'Chris',
-  'Dani',
-  'Emma',
-  'Liam',
-  'Noah',
-  'Olivia',
-  'Mia',
-  'Lucas',
-  'Sophia',
-  'James',
-  'Emily',
-  'Daniel',
-  'Sarah',
-  'Michael',
-  'Anna',
-  'David',
-  'Laura',
-  'John',
-  'Lisa',
-  'Mark',
-  'Julia',
-  'Paul',
-  'Tom',
-  'Sam',
-  'Peter'
-];
-// possible combo = 2 * 6 = 12
-const GOOD_EMOJIS = [
-  'grinning',
+  { name: 'Alice', pronoun: 'she' },
+  { name: 'Bob', pronoun: 'he' },
+  { name: 'Chris', pronoun: 'he' },
+  { name: 'Dani', pronoun: 'she' },
+  { name: 'Emma', pronoun: 'she' },
+  { name: 'Liam', pronoun: 'he' },
+  { name: 'Noah', pronoun: 'he' },
+  { name: 'Olivia', pronoun: 'she' },
+  { name: 'Mia', pronoun: 'she' },
+  { name: 'Lucas', pronoun: 'he' },
+  { name: 'Sophia', pronoun: 'she' },
+  { name: 'James', pronoun: 'he' },
+  { name: 'Emily', pronoun: 'she' },
+  { name: 'Daniel', pronoun: 'he' },
+  { name: 'Sarah', pronoun: 'she' },
+  { name: 'Michael', pronoun: 'he' },
+  { name: 'Anna', pronoun: 'she' },
+  { name: 'David', pronoun: 'he' },
+  { name: 'Laura', pronoun: 'she' },
+  { name: 'John', pronoun: 'he' },
+  { name: 'Lisa', pronoun: 'she' },
+  { name: 'Mark', pronoun: 'he' },
+  { name: 'Julia', pronoun: 'she' },
+  { name: 'Paul', pronoun: 'he' },
+  { name: 'Tom', pronoun: 'he' },
+  { name: 'Sam', pronoun: 'he' },
+  { name: 'Peter', pronoun: 'he' }
+]; // 27 names
+
+// same emojis as in exp2 (images in public/img), split by valence so that
+// adjective and emoji are always congruent
+const POSITIVE_EMOJIS = [
+  'blush',
+  'face_holding_back_tears',
+  'fire',
+  'grin',
+  'heart_eyes',
+  'hugging_face',
+  'relaxed',
+  'relieved',
   'slightly_smiling_face',
   'smile',
-  'relaxed',
-  'laughing'
-];
-// possible combo = 1 * 3 = 3
-const NEUTRAL_EMOJIS = ['neutral_face', 'kissing'];
-
-// possible combo = 2 * 6 = 12
-const BAD_EMOJIS = [
-  'pensive',
-  'slightly_frowning_face',
-  'weary',
-  'white_frowning_face',
-  'angry'
+  'smiley',
+  'smiling_face_with_3_hearts',
+  'star_struck'
 ];
 
-const ALL_EMOJIS = [
+// object emojis, each only used with its matching context item
+const NEUTRAL_EMOJIS = {
+  basketball: 'basketball match',
+  coffee: 'coffee',
+  croissant: 'croissant',
+  pizza: 'pizza',
+  roller_coaster: 'amusement park'
+};
+
+const NEGATIVE_EMOJIS = [
   'angry',
-  'grinning',
-  'kissing',
-  'laughing',
-  'neutral_face',
-  'pensive',
-  'relaxed',
+  'confounded',
+  'confused',
+  'cry',
+  'disappointed',
+  'hankey',
+  'persevere',
   'slightly_frowning_face',
-  'slightly_smiling_face',
-  'smile',
+  'sob',
+  'sweat',
+  'tired_face',
   'weary',
   'white_frowning_face'
 ];
 
-const EMOJIS_MAPPING = {
-  angry: '😠',
-  grinning: '😀',
-  kissing: '😗',
-  laughing: '😆',
-  neutral_face: '😐',
-  pensive: '😔',
-  relaxed: '☺️',
-  slightly_frowning_face: '🙁',
-  slightly_smiling_face: '🙂',
-  smile: '😊',
-  weary: '😩',
-  white_frowning_face: '☹️',
-  null: ''
+const EMOJIS_BY_ADJECTIVE = {
+  good: POSITIVE_EMOJIS,
+  amazing: POSITIVE_EMOJIS,
+  okay: Object.keys(NEUTRAL_EMOJIS),
+  bad: NEGATIVE_EMOJIS,
+  terrible: NEGATIVE_EMOJIS
 };
 
+const sampleEmoji = (adj, exclude = []) =>
+  _.sample(_.difference(EMOJIS_BY_ADJECTIVE[adj], exclude));
+
+// object emojis determine the context, otherwise it is random
+const sampleContext = (emoji) =>
+  emoji in NEUTRAL_EMOJIS
+    ? CONTEXTS.find((c) => c.item === NEUTRAL_EMOJIS[emoji])
+    : _.sample(CONTEXTS);
+
 export default {
-  name: 'AppExperiment1',
+  name: 'AppExperiment3b',
+  components: { PhoneChat },
   data() {
     return {
       trials: this.makeTrials()
@@ -250,99 +249,48 @@ export default {
 
   methods: {
     makeTrials() {
-      // Round 1: shuffled list of all 5 adjectives
-      const firstList = _.shuffle([...ALL_ADJECTIVES]);
+      // each adjective once with a congruent emoji (none repeated) and once without
+      const usedEmojis = [];
+      const items = ALL_ADJECTIVES.flatMap((adj) => {
+        const emoji = sampleEmoji(adj, usedEmojis);
+        usedEmojis.push(emoji);
+        return [{ adj, emoji }, { adj, emoji: null }];
+      });
 
-      // Round 2: reshuffle until first item differs from last of round 1
-      let secondList = _.shuffle([...ALL_ADJECTIVES]);
-      while (secondList[0] === firstList[firstList.length - 1]) {
-        secondList = _.shuffle([...ALL_ADJECTIVES]);
-      }
+      // random order, but never the same adjective in two consecutive main trials
+      let order;
+      do {
+        order = _.shuffle(items);
+      } while (order.some((item, i) => i > 0 && item.adj === order[i - 1].adj));
 
-      const getSentimentGroup = (adj) => {
-        if (GOOD_ADJECTIVES.includes(adj)) return 'good';
-        if (NEUTRAL_ADJECTIVES.includes(adj)) return 'neutral';
-        if (BAD_ADJECTIVES.includes(adj)) return 'bad';
-        throw new Error(`Unknown adjective: ${adj}`);
-      };
+      const makeTrial = (trialType, { adj, emoji }, person) => ({
+        trialType,
+        attentionCheckV: trialType === 'attention' ? _.sample(STATES) : null,
+        person,
+        context: sampleContext(emoji),
+        adj,
+        emoji,
+        inferredValence: 0,
+        inferredArousal: 0,
+        storyRead: false,
+        chatEnded: false
+      });
 
-      const sampleEmojiForAdjective = (adj) => {
-        const sentimentGroup = getSentimentGroup(adj);
-        if (sentimentGroup === 'good') {
-          return _.sample(GOOD_EMOJIS);
-        } else if (sentimentGroup === 'neutral') {
-          return _.sample(NEUTRAL_EMOJIS);
-        } else if (sentimentGroup === 'bad') {
-          return _.sample(BAD_EMOJIS);
-        }
-        throw new Error(`Unknown sentiment group: ${sentimentGroup}`);
-      };
+      // unique person per main trial
+      const persons = _.sampleSize(PERSONS, order.length);
+      const trials = order.map((item, i) => makeTrial('trial', item, persons[i]));
 
-      const combinedItems = [
-        ...firstList.map((adj) => ({
-          adj,
-          emoji: sampleEmojiForAdjective(adj)
-        })),
-        ...secondList.map((adj) => ({
-          adj,
-          emoji: 'null'
-        }))
-      ];
-
-      const shuffledCombos = _.shuffle(combinedItems);
-
-      const shuffledCombos1 = _.shuffle(shuffledCombos.slice(0, 5));
-      let shuffledCombos2 = _.shuffle(shuffledCombos.slice(5));
-      while (
-        shuffledCombos2[0] === shuffledCombos1[shuffledCombos1.length - 1]
-      ) {
-        shuffledCombos2 = _.shuffle(shuffledCombos2);
-      }
-
-      const finalShuffledCombos = [...shuffledCombos1, ...shuffledCombos2];
-
-      // Use unique persons for the 10 main trials
-      const shuffledPersons = _.shuffle(PERSONS).slice(
-        0,
-        finalShuffledCombos.length
-      );
-
-      const nMain = finalShuffledCombos.length;
-
-      const attentionPositions = [
-        Math.floor(nMain / 3),
-        Math.floor((2 * nMain) / 3)
-      ];
-
-      const trials = [];
-
-      for (let i = 0; i < nMain; i++) {
-        // attention trial
-        if (attentionPositions.includes(i)) {
-          trials.push({
-            trialType: 'attention',
-            attentionCheckV: _.sample(STATES),
-            person: _.sample(PERSONS),
-            context: _.sample(CONTEXTS),
-            emoji: EMOJIS_MAPPING[_.sample(ALL_EMOJIS)],
-            adj: _.sample(ALL_ADJECTIVES),
-            inferredArousal: 0,
-            inferredValence: 0
-          });
-        }
-
-        // main trial
-        trials.push({
-          trialType: 'trial',
-          attentionCheckV: null,
-          person: shuffledPersons[i], // unique per main trial
-          context: _.sample(CONTEXTS),
-          adj: finalShuffledCombos[i].adj,
-          emoji: EMOJIS_MAPPING[finalShuffledCombos[i].emoji],
-          inferredArousal: 0,
-          inferredValence: 0
-        });
-      }
+      // insert attention checks after 1/3 and 2/3 of the main trials (last one
+      // first, so that the earlier position doesn't shift)
+      [2 / 3, 1 / 3].forEach((fraction) => {
+        const adj = _.sample(ALL_ADJECTIVES);
+        const item = { adj, emoji: sampleEmoji(adj) };
+        trials.splice(
+          Math.floor(order.length * fraction),
+          0,
+          makeTrial('attention', item, _.sample(PERSONS))
+        );
+      });
 
       return trials;
     }
@@ -351,9 +299,6 @@ export default {
 </script>
 
 <style>
-/* p {
-  font-weight: bold;
-} */
 
 #trial-context {
   font-size: 20px;
@@ -363,12 +308,22 @@ export default {
   font-size: 20px;
 }
 
-/* #trial-state {
-  font-style: italic;
-} */
+#instruction {
+  font-size: 16px;
+}
 
 #trial-emoji {
   font-size: 22px;
+}
+
+/* keep the emoji on the same line as the adjective */
+.adj-emoji {
+  white-space: nowrap;
+}
+
+.chat-emoji {
+  height: 1.3em;
+  vertical-align: middle;
 }
 
 #debugging {
@@ -385,7 +340,15 @@ export default {
   color: gray;
 }
 
-/* #given {
-  font-size: 16px;
-} */
+.question-block {
+  margin-bottom: 40px;
+}
+
+.question-block p {
+  margin-bottom: 0;
+}
+
+.question-block .rating .options {
+  margin: 10px 0 0;
+}
 </style>
