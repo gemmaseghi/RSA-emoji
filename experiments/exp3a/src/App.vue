@@ -46,7 +46,7 @@
 
       <p>Click “Next” to begin.</p> -->
 
-      <pre v-if="$magpie.mode === 'debug'">{{ trials.map((t) => [t.trialType, t.person.name, t.context.item, t.adj, t.emoji, t.attentionCheck].join(' ')).join('\n') }}</pre>
+      <DebugTrials v-if="$magpie.mode === 'debug'" :trials="trials" />
     </InstructionScreen>
 
     <Screen
@@ -72,6 +72,8 @@
             :name="trial.person.name"
             :message="'How was ' + trial.context.placeName + '?'"
             @end="trial.chatEnded = true"
+            :replyDelay="500"
+            :endDelay="0"
           >
             <template #reply>
               The {{ trial.context.item }} was <span class="adj-emoji">{{ trial.adj }}<template v-if="trial.emoji">&nbsp;<img
@@ -224,6 +226,7 @@
 <script>
 import _ from 'lodash';
 import PhoneChat from "../../custom_components/PhoneChat.vue";
+import DebugTrials from "../../custom_components/DebugTrials.vue";
 // import { COUNTRIES_LIST } from '@/data/countryList';
 
 const CONTEXTS = [
@@ -328,7 +331,7 @@ const sampleContext = (emoji) =>
 
 export default {
   name: 'AppExperiment3a',
-  components: { PhoneChat },
+  components: { DebugTrials, PhoneChat },
   data() {
     return {
       trials: this.makeTrials()

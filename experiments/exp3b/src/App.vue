@@ -25,7 +25,7 @@
         </li>
       </ul>
 
-      <pre v-if="$magpie.mode === 'debug'">{{ trials.map((t) => [t.trialType, t.person.name, t.context.item, t.adj, t.emoji, t.attentionCheckV].join(' ')).join('\n') }}</pre>
+      <DebugTrials v-if="$magpie.mode === 'debug'" :trials="trials" />
     </InstructionScreen>
 
     <Screen
@@ -51,6 +51,8 @@
             :name="trial.person.name"
             :message="'How was ' + trial.context.placeName + '?'"
             @end="trial.chatEnded = true"
+                        :replyDelay="500"
+            :endDelay="0"
           >
             <template #reply>
               The {{ trial.context.item }} was <span class="adj-emoji">{{ trial.adj }}<template v-if="trial.emoji">&nbsp;<img
@@ -136,6 +138,7 @@
 <script>
 import _ from 'lodash';
 import PhoneChat from "../../custom_components/PhoneChat.vue";
+import DebugTrials from "../../custom_components/DebugTrials.vue";
 // import { COUNTRIES_LIST } from '@/data/countryList';
 
 const CONTEXTS = [
@@ -146,7 +149,7 @@ const CONTEXTS = [
   { action: 'try a coffee', item: 'coffee', place: 'café', placeName: 'Rivet' },
 ];
 
-const STATES = [1, 2, 3, 4, 5];
+const STATES = [1, 2, 3, 4, 5, 6, 7, 8, 9]; // attention check targets, valence scale
 const ALL_ADJECTIVES = ['good', 'amazing', 'okay', 'terrible', 'bad'];
 const PERSONS = [
   { name: 'Alice', pronoun: 'she' },
@@ -240,7 +243,7 @@ const sampleContext = (emoji) =>
 
 export default {
   name: 'AppExperiment3b',
-  components: { PhoneChat },
+  components: { DebugTrials, PhoneChat },
   data() {
     return {
       trials: this.makeTrials()
