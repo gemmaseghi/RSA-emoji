@@ -58,8 +58,8 @@
         <p>
           Yesterday, your friend {{ trial.person.name }} wanted to
           {{ trial.context.action }} and asked you for a recommendation. You
-          suggested your favourite {{ trial.context.place }},
-          {{ trial.context.placeName }}.
+          suggested one of your {{ trial.context.places }},
+          {{ trial.placeName }}.
         </p>
         <button v-if="!trial.storyRead" @click="trial.storyRead = true">
           Continue
@@ -70,18 +70,20 @@
             Now you want to know how it went. Click the arrow button to send {{ trial.person.name }} the message.</p>
           <PhoneChat
             :name="trial.person.name"
-            :message="'How was ' + trial.context.placeName + '?'"
+            :message="'How was ' + trial.placeName + '?'"
             @end="trial.chatEnded = true"
             :replyDelay="500"
             :endDelay="0"
           >
             <template #reply>
-              The {{ trial.context.item }} was <span class="adj-emoji">{{ trial.adj }}<template v-if="trial.emoji">&nbsp;<img
-                class="chat-emoji"
-                :src="`img/${trial.emoji}.png`"
-              /></template></span>
               <template v-if="trial.trialType === 'attention'">
                 For this trial, please select {{ trial.attentionCheck }} on the scale.
+              </template>
+              <template v-else>
+                The {{ trial.context.item }} was <span class="adj-emoji">{{ trial.adj }}<template v-if="trial.emoji">&nbsp;<img
+                  class="chat-emoji"
+                  :src="`img/${trial.emoji}.png`"
+                /></template></span>
               </template>
             </template>
           </PhoneChat>
@@ -113,8 +115,9 @@
             style="margin-top: 18px"
             @click="
               $magpie.measurements.context = trial.context.item;
+              $magpie.measurements.placeName = trial.placeName;
               $magpie.measurements.emoji = trial.emoji ? trial.emoji : 'null';
-              $magpie.measurements.adj = trial.adj;
+              $magpie.measurements.adj = trial.adj ? trial.adj : 'null';
               $magpie.measurements.trialType = trial.trialType;
               $magpie.measurements.attentionCheck = trial.attentionCheck;
               $magpie.measurements.inferredState = trial.inferredState;
@@ -193,8 +196,9 @@
             style="margin-top: 18px"
             @click="
               $magpie.measurements.context = trial.context.item;
+              $magpie.measurements.placeName = trial.placeName;
               $magpie.measurements.emoji = trial.emoji ? trial.emoji : 'null';
-              $magpie.measurements.adj = trial.adj;
+              $magpie.measurements.adj = trial.adj ? trial.adj : 'null';
               $magpie.measurements.trialType = trial.trialType;
               $magpie.measurements.attentionCheck = trial.attentionCheck;
               $magpie.measurements.inferredState = trial.inferredState;
@@ -229,12 +233,39 @@ import PhoneChat from "../../custom_components/PhoneChat.vue";
 import DebugTrials from "../../custom_components/DebugTrials.vue";
 // import { COUNTRIES_LIST } from '@/data/countryList';
 
+// four place names per context, so that no name repeats within a participant (a
+// context appears in at most 2 main trials + 2 attention checks)
 const CONTEXTS = [
-  { action: 'go to an amusement park', item: 'amusement park', place: 'one', placeName: 'Dome Park' },
-  { action: 'try a pizza', item: 'pizza', place: 'pizzeria', placeName: 'Tony\'s' },
-  { action: 'watch a basketball match', item: 'basketball match', place: 'arena', placeName: 'Bexfield' },
-  { action: 'try a croissant', item: 'croissant', place: 'bakery', placeName: 'Pieb' },
-  { action: 'try a coffee', item: 'coffee', place: 'café', placeName: 'Rivet' },
+  {
+    action: 'go to an amusement park',
+    item: 'amusement park',
+    places: 'favourites',
+    placeNames: ['Dome Park', 'Fendal Park', 'Holm Park', 'Tarn Park']
+  },
+  {
+    action: 'try a pizza',
+    item: 'pizza',
+    places: 'favourite pizzerias',
+    placeNames: ["Tony's", "Nico's", "Renzo's", "Carlo's"]
+  },
+  {
+    action: 'watch a basketball match',
+    item: 'basketball match',
+    places: 'favourite arenas',
+    placeNames: ['Bexfield', 'Halden', 'Dorvan', 'Ostrel']
+  },
+  {
+    action: 'try a croissant',
+    item: 'croissant',
+    places: 'favourite bakeries',
+    placeNames: ['Pieb', "Marlow's", 'Tilden', "Corben's"]
+  },
+  {
+    action: 'try a coffee',
+    item: 'coffee',
+    places: 'favourite cafés',
+    placeNames: ['Rivet', 'Nook', 'Alder', 'Lumen']
+  }
 ];
 
 const STATES = [1, 2, 3, 4, 5];
@@ -320,14 +351,8 @@ const EMOJIS_BY_ADJECTIVE = {
   terrible: NEGATIVE_EMOJIS
 };
 
-const sampleEmoji = (adj, exclude = []) =>
+const sampleEmoji = (adj, exclude) =>
   _.sample(_.difference(EMOJIS_BY_ADJECTIVE[adj], exclude));
-
-// object emojis determine the context, otherwise it is random
-const sampleContext = (emoji) =>
-  emoji in NEUTRAL_EMOJIS
-    ? CONTEXTS.find((c) => c.item === NEUTRAL_EMOJIS[emoji])
-    : _.sample(CONTEXTS);
 
 export default {
   name: 'AppExperiment3a',
@@ -348,17 +373,35 @@ export default {
         return [{ adj, emoji }, { adj, emoji: null }];
       });
 
-      // random order, but never the same adjective in two consecutive main trials
+      // each context twice: object emojis take their matching context first, the
+      // rest is dealt out at random
+      const contextPool = _.shuffle([...CONTEXTS, ...CONTEXTS]);
+      const itemsWithContext = _.sortBy(items, ({ emoji }) =>
+        NEUTRAL_EMOJIS[emoji] ? 0 : 1
+      ).map((item) => {
+        const match = NEUTRAL_EMOJIS[item.emoji];
+        const index = match ? _.findIndex(contextPool, { item: match }) : 0;
+        return { ...item, context: contextPool.splice(index, 1)[0] };
+      });
+
+      // random order, but never the same adjective or context in two consecutive
+      // main trials
       let order;
       do {
-        order = _.shuffle(items);
-      } while (order.some((item, i) => i > 0 && item.adj === order[i - 1].adj));
+        order = _.shuffle(itemsWithContext);
+      } while (
+        order.some(
+          ({ adj, context }, i) =>
+            i > 0 &&
+            (adj === order[i - 1].adj || context === order[i - 1].context)
+        )
+      );
 
-      const makeTrial = (trialType, { adj, emoji }, person) => ({
+      const makeTrial = (trialType, { adj, emoji, context }, person) => ({
         trialType,
         attentionCheck: trialType === 'attention' ? _.sample(STATES) : null,
         person,
-        context: sampleContext(emoji),
+        context,
         adj,
         emoji,
         inferredState: 0,
@@ -375,16 +418,24 @@ export default {
       // insert attention checks after 1/3 and 2/3 of the main trials (last one
       // first, so that the earlier position doesn't shift)
       [2 / 3, 1 / 3].forEach((fraction) => {
-        const adj = _.sample(ALL_ADJECTIVES);
-        const item = { adj, emoji: sampleEmoji(adj) };
-        trials.splice(
-          Math.floor(order.length * fraction),
-          0,
-          makeTrial('attention', item, _.sample(PERSONS))
-        );
+        const position = Math.floor(order.length * fraction);
+        // the instruction replaces the message, so no adjective or emoji; the
+        // context differs from the trials before and after
+        const neighbours = [order[position - 1].context, order[position].context];
+        const item = {
+          adj: null,
+          emoji: null,
+          context: _.sample(_.difference(CONTEXTS, neighbours))
+        };
+        trials.splice(position, 0, makeTrial('attention', item, _.sample(PERSONS)));
       });
 
-      return trials;
+      // a different place name each time a context comes up
+      const placeNames = CONTEXTS.map((c) => _.shuffle(c.placeNames));
+      return trials.map((trial) => ({
+        ...trial,
+        placeName: placeNames[CONTEXTS.indexOf(trial.context)].pop()
+      }));
     }
   }
 };

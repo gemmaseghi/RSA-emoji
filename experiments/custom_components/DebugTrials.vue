@@ -27,8 +27,8 @@
         </td>
         <td>{{ t.person.name }}</td>
         <td>{{ t.context.item }}</td>
-        <td>{{ t.context.placeName }}</td>
-        <td>{{ t.adj }}</td>
+        <td>{{ t.placeName }}</td>
+        <td>{{ t.adj || '–' }}</td>
         <td>
           <template v-if="t.emoji">
             <img :src="`img/${t.emoji}.png`" /> {{ t.emoji }}
