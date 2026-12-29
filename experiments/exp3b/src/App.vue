@@ -5,25 +5,12 @@
 
     <InstructionScreen id="instruction" :title="'Instructions'">
       <p>
-        In this experiment, you will be interacting with an imaginary friend who asked you to recommend an experience (for example, going to an amusement park or getting a meal at a restaurant).
-        The friend then texts you about their experience, and you will be asked to make judgements based on their message.
+        In this experiment, you will be messaging with some friends who asked you to recommend an experience (for example, going to an amusement park or getting a meal at a restaurant).
+        Each friend then texts you about their experience, and you will be asked to make judgements based on their message.
       </p>
       <p>
-        We will ask you multiple times about different friends and experiences, so please read each message carefully.
+        You will read messages from different friends about similar recommendations, so please read each message carefully.
       </p>
-      <p>
-        Your task is to rate your friend's emotion based on their message, in
-        terms of two dimensions:
-      </p>
-      <ul>
-        <li>
-          <b>Valence</b>: how negative or positive the emotion was, and
-        </li>
-        <li>
-          <b>Arousal</b>: how calm/subdued or intense/arousing the emotion was
-          (regardless of whether the emotion was positive or negative).
-        </li>
-      </ul>
 
       <DebugTrials v-if="$magpie.mode === 'debug'" :trials="trials" />
     </InstructionScreen>

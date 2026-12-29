@@ -5,46 +5,12 @@
 
     <InstructionScreen id="instruction" :title="'Instructions'">
       <p>
-        In this experiment, you will be interacting with an imaginary friend who asked you to recommend an experience (for example, going to an amusement park or getting a meal at a restaurant).
-        The friend then texts you about their experience, and you will be asked to make judgements based on their message.
+        In this experiment, you will be messaging with some friends who asked you to recommend an experience (for example, going to an amusement park or getting a meal at a restaurant).
+        Each friend then texts you about their experience, and you will be asked to make judgements based on their message.
       </p>
       <p>
-        We will ask you multiple times about different friends and experiences, so please read each message carefully.
+        You will read messages from different friends about similar recommendations, so please read each message carefully.
       </p>
-      <!-- <p>You will be asked to make three judgments:</p>
-      <ul>
-        <li>
-          How much the person
-          <b>
-            truly liked the experience, as if they were giving a genuine rating
-            on a scale
-          </b>
-          from 1 star (not at all) to 5 stars (very much).
-        </li>
-        <li>
-          How likely it is that the person wanted to
-          <b>communicate how much they liked it </b>.
-        </li>
-        <li>
-          How likely it is that the person wanted to
-          <b>communicate their emotional reaction</b>.
-        </li>
-        <p>For example, if a person says:</p>
-        <p style="font-style: italic">"The book was boring."</p>
-        <p>
-          The person might be trying to
-          <b>report their impression of the quality</b> of the book.
-          Alternatively, they might be trying to
-          <b>emphasize their emotional feeling</b> about the book.
-        </p>
-        <p>
-          The person
-          <b>may have more than one communicative goal </b>at the same
-          time.
-        </p>
-      </ul>
-
-      <p>Click “Next” to begin.</p> -->
 
       <DebugTrials v-if="$magpie.mode === 'debug'" :trials="trials" />
     </InstructionScreen>
