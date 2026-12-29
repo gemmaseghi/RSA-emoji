@@ -127,7 +127,9 @@ onUnmounted(() => clearTimeout(timer))
   padding: 40px 12px 5px;
   text-align: center;
   font-weight: 600;
-  border-bottom: 1px solid #e5e5ea;
+  font-size: 20px;
+  background: #e8e8e9;
+  border-bottom: 1px solid #98989a;
 }
 
 .messages {
@@ -137,7 +139,8 @@ onUnmounted(() => clearTimeout(timer))
   flex-direction: column;
   gap: 6px;
   padding: 12px;
-  font-size: 15px;
+  font-size: 18px;
+  background: #a4a4a6;
 }
 
 .msg {
@@ -171,7 +174,7 @@ onUnmounted(() => clearTimeout(timer))
 
 .them {
   align-self: flex-start;
-  background: #e9e9eb;
+  background: #fff;
   color: #000;
 }
 
@@ -187,16 +190,18 @@ onUnmounted(() => clearTimeout(timer))
   gap: 6px;
   flex: 0 0 auto;
   padding: 10px 8px;
-  border-top: 1px solid #e5e5ea;
+  background: #e8e8e9;
+  border-top: 1px solid #98989a;
 }
 
 .input {
   flex: 1;
   min-height: 24px;
   padding: 3px 10px;
-  border: 1px solid #d1d1d6;
+  background: #fff;
+  border: 1px solid #98989a;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.3;
   box-sizing: border-box;
   text-align: left;
@@ -215,14 +220,14 @@ onUnmounted(() => clearTimeout(timer))
   border: none;
   border-radius: 50%;
   background: #f7e768;
-  color:black;
+  color: black;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .send:disabled {
-  background: #c7c7cc;
+  background: #c6c6c8;
   cursor: default;
 }
 
